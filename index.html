@@ -99,7 +99,7 @@
             <!-- ---- Self-Focus (highlighted, hover image swap) ---- -->
             <tr>
               <td style="padding:20px;width:20%;vertical-align:middle">
-                <a href="images/selffocus.png"><img src='images/selffocus.png' width=100% alt="Self-Focus teaser figure"></a>
+                <a href="images/selffocus.png" class="lightbox"><img src='images/selffocus.png' width=100% alt="Self-Focus teaser figure"></a>
                 <!-- HOVER SWAP: when you have real before/after figures, swap this <td> for:
                   <td style="padding:16px;width:20%;vertical-align:middle">
                     <div class="one">
@@ -305,6 +305,47 @@
         </td>
       </tr>
     </table>
+
+    <!-- Lightbox: links with class="lightbox" open their image over the page instead of
+         navigating away. Tap anywhere, press Esc, or use the back button to close.
+         Without JS the link still opens the image directly. -->
+    <div id="lightbox" class="lightbox-overlay" hidden>
+      <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+      <img alt="">
+    </div>
+    <script>
+      (function () {
+        var box = document.getElementById('lightbox');
+        var big = box.querySelector('img');
+        function show(a) {
+          big.src = a.getAttribute('href');
+          var thumb = a.querySelector('img');
+          big.alt = thumb ? thumb.alt : '';
+          box.hidden = false;
+          document.body.style.overflow = 'hidden';
+          history.pushState({ lightbox: true }, '');
+        }
+        function hide() {
+          box.hidden = true;
+          big.removeAttribute('src');
+          document.body.style.overflow = '';
+        }
+        document.querySelectorAll('a.lightbox').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            show(a);
+          });
+        });
+        // Closing goes through history so the back button and the X behave the same.
+        function close() { if (!box.hidden) history.back(); }
+        box.addEventListener('click', close);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') close();
+        });
+        window.addEventListener('popstate', function () { if (!box.hidden) hide(); });
+      })();
+    </script>
 
     <!-- GoatCounter: cookieless, aggregate analytics. Dashboard:
          https://jainaryan.goatcounter.com -->
